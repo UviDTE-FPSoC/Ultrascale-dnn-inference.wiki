@@ -13,7 +13,7 @@ The local machine used for this was Ubuntu 18.04.02.
  - Power supply for Ultra96-V2 board
  - A blank, FAT32 formatted microSD card
 
-## How to install the Xilinx Design Tools
+### How to install the Xilinx Design Tools
 - Download the [Xilinx Unified Installer 2019.2: Linux Self Extracting Web Installer](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools/2019-2.html)
 - Sign in and fill your information, and proceed with the download
 - From the directory where it was saved, allow execution permits to the installer `chmod +x Xilinx-Unified_2019.2_1106_2127_Lin64.bin`
@@ -25,12 +25,12 @@ The local machine used for this was Ubuntu 18.04.02.
 - After the installation has finished, you can source both Vivado and Vitis as `source {}/Xilinx/Vivado/2019.2/settings64.sh` and `source {}/Xilinx/Vitis/2019.2/settings64.sh`
 - If you choose to generate a .desktop file in order to run the applications easier and your local machine is not in English, you might want to include `env LANG="en_US.utf8" LC_ALL="en_US.utf8"` before the path to the executable at the Exec in order to avoid trouble with the decimal separator. 
 
-## How to install the Ultra96-V2 board files
+### How to install the Ultra96-V2 board files
 
 
-## How to install the MIPI Controller IP License
+### How to install the MIPI Controller IP License
 
-### Obtain your license
+#### Obtain your license
 - Access the [Xilinx Product Licensing Site](http://www.xilinx.com/getlicense)
 - Sign in and fill the form with your information
 - Choose "Search now" in "Evaluation and No Charge Cores" 
@@ -41,7 +41,7 @@ The local machine used for this was Ubuntu 18.04.02.
 - Click next, next, and accept the terms and conditions
 - Download your license directly from the Xilinx Product Licensing Site or from the email from Xilinx
 
-### Install your license
+#### Install your license
 - Open the Vivado License Manager by executing the vlm script in {}/Xilinx/Vivado/{version}/bin
 - Click Load License and Copy License, choose the downloaded file (Xilinx.lic), it will automatically be copied to ~/.Xilinx/, so it can be moved or deleted after this step
 - In case you need to check your host information for the license generation, click View Host Information
