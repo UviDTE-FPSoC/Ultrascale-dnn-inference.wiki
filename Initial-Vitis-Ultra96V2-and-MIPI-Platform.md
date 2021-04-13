@@ -92,9 +92,11 @@ First, you will create the original **non-accelerated** MIPI project in the Viva
 1. At the bottom of the screen, within the **Tcl Console** tab, change the directory to `build/vivado`.
 1. Use the Tcl Console to call `source ./sources/u96v2_mipi.tcl`. If your local machine uses a "," as a decimal separator, you might encounter an error here about the "," being an unexpected character in the clock configuration. You can bypass it by executing Vivado using the en_US.utf8 language configuration, including `env LANG="en_US.utf8" LC_ALL="en_US.utf8"` before `Vivado` either in the .desktop file or the terminal. After this is completed successfully, you should be able to see the following in your Block Design:
 
-1. In the **Sources** tab, right-click `u96v2_mipi.bd`, and then click **Create HDL Wrapper** (let Vivado auto-update).
-1. Click **File** > **Add Files** (add or create constraints).
-1. From `build/vivado/sources`, select `cnst.xdc`, and then select to copy the constraints file into the project. This is an important step, because if the path to the file is relative to the project folder, it will not find it from the Vitis workspace later on.
+[[images/block_design_after_u96v2_mipi_tlc.png]]
+
+9. In the **Sources** tab, right-click `u96v2_mipi.bd`, and then click **Create HDL Wrapper** (let Vivado auto-update).
+9. Click **File** > **Add Files** (add or create constraints).
+9. From `build/vivado/sources`, select `cnst.xdc`, and then select to copy the constraints file into the project. This is an important step, because if the path to the file is relative to the project folder, it will not find it from the Vitis workspace later on.
 
 ### Preparing for Dynamic Design Composition with the Vitis IDE
 
@@ -150,6 +152,8 @@ The default scheduling mode for the acceleration kernels is polled. To enable in
 1. Connect the input of the interrupt controller to the concat block output.
 1. Connect the constant output to the first input of the concat block and then each subsequent concat input to this net.
 1. Connect the output of the interrupt controller to `pl_ps_irq0` on the PS block. Your Block Design should now look like this:
+
+[[images/block_design_ultra96v2_mipi.png]]
 
 ### Generate the Design and XSA
 
