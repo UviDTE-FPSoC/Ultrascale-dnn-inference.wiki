@@ -24,8 +24,8 @@ The local machine used for this was Ubuntu 18.04.02.
 - From the directory where it was saved, allow execution permissions to the installer `chmod +x Xilinx-Unified_2019.2_1106_2127_Lin64.bin`
 - Run the installer `sudo ./Xilinx-Unified_2019.2_1106_2127_Lin64.bin`
 - Sign in in your account, and accept all terms and conditions
-- Choose to install Vitis (this also includes Vivado), as we will use it in order to add the DPU to the hardware design and to build the system as a whole 
-- Make sure UltraScale+ is selected in the installation of the devices
+- Choose to install **Vitis** (this also includes Vivado), as we will use it in order to add the DPU to the hardware design and to build the system as a whole 
+- Make sure **UltraScale+** is selected in the installation of the devices
 - Make any changes if you do not wish it to install into the default directory, accept and proceed with the installation (this will take a while)
 - After the installation has finished, you can source both Vivado and Vitis as `source {}/Xilinx/Vivado/2019.2/settings64.sh` and `source {}/Xilinx/Vitis/2019.2/settings64.sh`
 - If you choose to generate a .desktop file in order to run the applications easier and your local machine is not in English, you might want to include `env LANG="en_US.utf8" LC_ALL="en_US.utf8"` before the path to the executable at the Exec in order to avoid trouble with the decimal separator
@@ -33,7 +33,7 @@ The local machine used for this was Ubuntu 18.04.02.
 ### How to install the Ultra96-V2 board files
 The Ultra96-V2 board files should have been installed alongside with the Vitis and Vivado software. If this was not the case, the board files are available [in this Avnet repository](https://github.com/Avnet/bdf). The installation instructions can be seen at the README.md, but as a guide, the following steps are needed.
 - Download or clone the repository to your local machine. 
-- Copy the desired Board Definition Files (in this case ultra96v2) to `{}/Xilinx/Vivado/2019.2/data/boards/board_files`
+- Copy the desired Board Definition Files (in this case **ultra96v2**) to `{}/Xilinx/Vivado/2019.2/data/boards/board_files`
 - Launch Vivado and you will be able to select the new board at the Project Creation Wizard
 
 
@@ -51,24 +51,25 @@ A full installation guide can be seen in the [PetaLinux Tools Documentation](htt
 >**NOTE**: After sourcing PetaLinux you might get this message "WARNING: /bin/sh is not bash!", this is because your default shell is linked to dash. If you want to set it to bash, as seen [here](https://forums.xilinx.com/t5/Embedded-Linux/Petalinux-settings-sh-problem/td-p/567202), you can make sure your shell is /bin/bash with `chsh -s /bin/bash` log out and back in, and then make /bin/sh link to /bin/bash with `sudo rm /bin/sh` `sudo ln -s /bin/bash /bin/sh`
 
 ### How to install Xilinx Runtime
+The Xilinx Runtime Library is needed so as to implement Xilinx Runtime (XRT) in our embedded platform, which acts as a combination of userspace and kernel driver components. In order to install it in our local machine one can either download a pre-build .deb file, [like this one for Ubuntu 18.04](https://www.xilinx.com/bin/public/openDownload?filename=xrt_201920.2.3.1301_18.04-xrt.deb) or make your own using the [source files from this repository](https://github.com/Xilinx/XRT), which includes building instructions. Once you have the .deb ready, run `sudo apt install <deb-dir>/<xrt_filename_OS>.deb` in order to install it. 
 
 ### How to install the MIPI Controller IP License
 
 #### Obtain your license
 - Access the [Xilinx Product Licensing Site](http://www.xilinx.com/getlicense)
 - Sign in and fill the form with your information
-- Choose "Search now" in "Evaluation and No Charge Cores" 
-- Search for "MIPI", and choose "LogiCORE, MIPI CSI-2 Rx Controller, Evaluation License"
+- Choose **Search now** in **Evaluation and No Charge Cores**
+- Search for "MIPI", and choose LogiCORE, **MIPI CSI-2 Rx Controller, Evaluation License**
 - Select and Add
-- Select the new license and Generate Node-Locked License
+- Select the new license and **Generate Node-Locked License**
 - Cover your host information (Name, operating system, ID type and value. If needed, you can look this up in the Vivado License Manager)
 - Click next, next, and accept the terms and conditions
 - Download your license directly from the Xilinx Product Licensing Site or from the email from Xilinx
 
 #### Install your license
-- Open the Vivado License Manager by executing the vlm script in {}/Xilinx/Vivado/{version}/bin
-- Click Load License and Copy License, choose the downloaded file (Xilinx.lic), it will automatically be copied to ~/.Xilinx/, so it can be moved or deleted after this step
-- In case you need to check your host information for the license generation, click View Host Information
+- Open the Vivado License Manager by executing the **vlm** script in {}/Xilinx/Vivado/{version}/bin as `cd {}/Xilinx/Vivado/{version}/bin` `./vlm`
+- Click **Load License** and **Copy License**, choose the downloaded file (Xilinx.lic), it will automatically be copied to `~/.Xilinx/`, so it can be moved or deleted after this step
+- In case you need to check your host information for the license generation, click **View Host Information**
 
 # Building the Vitis Ultra96V2 and MIPI Platform
 These steps can be seen in the tutorial's repository in `Vitis-AI-Tutorials/files/tutorials/1-Building-a-Vitis-Ultra96V2-and-MIPI-platform.md`, but have been included here with added notes so as to make it easier fo follow. 
