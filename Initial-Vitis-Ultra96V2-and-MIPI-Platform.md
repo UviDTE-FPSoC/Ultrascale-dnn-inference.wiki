@@ -125,7 +125,7 @@ Similar to how you designated the interfaces for the platform, you now must indi
  1. Name the new clocks, `proc_sys_reset_dynamic_1` and `proc_sys_reset_dynamic_2`.
  1. Connect the `clk_out3` and `clk_out4` outputs of `clk_wiz_0` block to `proc_sys_reset_dynamic_1` and `proc_sys_reset_dynamic_2` `slowest_sync_clk` inputs, respectively.
  1. Connect the "locked" output of the Clock Wizard to the `dcm_locked` port of the processor reset blocks.
- 1. Connect the `ext_reset_in` port of `each proc_sys_reset` block to the `pl_resetn0` port on the MPSoC block..
+ 1. Connect the `ext_reset_in` port of `each proc_sys_reset` block to the `pl_resetn0` port on the MPSoC block.
  1. In the Platform Interfaces tab, enable `clk_out3` and `clk_out4` of the `clk_wiz_0` instance.
  1. Set the slower clock (in this case, `clk_out3`) as the default by selecting "is_default" at the options window. `clk_out3` should have its id set to 0, and `clk_out4` should have its id set to 1.
  1. Make sure the `proc_sys_reset` block listed in each window is set to the instance that is connected to that clock. Check the properties/options window when each clock is selected in platform interfaces, and verify the proc_sys_reset parameter matches.
