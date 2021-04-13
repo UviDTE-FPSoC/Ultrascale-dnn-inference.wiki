@@ -74,10 +74,11 @@ First, you will create the original **non-accelerated** MIPI project in the Viva
 1. Navigate to the **Boards** tab and select the Ultra96V2 board file as the part/board for the project.
 1. Click **Finish**.
 1. At the bottom of the screen, within the **Tcl Console** tab, change the directory to `build/vivado`.
-1. Use the Tcl Console to call `source ./sources/u96v2_mipi.tcl`.
+1. Use the Tcl Console to call `source ./sources/u96v2_mipi.tcl`. If your local machine uses a "," as a decimal separator, you might encounter an error here about the "," being an unexpected character in the clock configuration. You can bypass it by executing Vivado using the en_US.utf8 language configuration, including `env LANG="en_US.utf8" LC_ALL="en_US.utf8"` before `Vivado` either in the .desktop file or the terminal. After this is completed successfully, you should be able to see the following in your Block Design:
+
 1. In the **Sources** tab, right-click `u96v2_mipi.bd`, and then click **Create HDL Wrapper** (let Vivado auto-update).
 1. Click **File** > **Add Files** (add or create constraints).
-1. From `build/vivado/sources`, select `cnst.xdc`, and then select to copy the constraints file into the project.
+1. From `build/vivado/sources`, select `cnst.xdc`, and then select to copy the constraints file into the project. This is an important step, because if the path to the file is relative to the project folder, it will not find it from the Vitis workspace later on.
 
 ### Preparing for Dynamic Design Composition with the Vitis IDE
 
@@ -93,10 +94,8 @@ In order for the Vitis tool to insert your hardware acceleration blocks into the
    * S_AXI_HP0_FPD
    * S_AXI_HP1_FPD
    * S_AXI_HP2_FPD
-1. Enable the HPM0_FPD master interface.
-
-   >**NOTE**: Make sure this interface is disabled on the Zynq PS block (within the Processor Configuration Wizard), because this master will be used by the tools to connect to the accelerator.
-1. For each slave interface enabled, add an **sptag** value in the **Options** tab that will be used to reference the port later in the flow: `HP0`, `HP1`, and `HP2`, respectively.
+1. Enable the HPM0_FPD master interface. Make sure this interface is disabled on the Zynq PS block (within the Processor Configuration Wizard), because this master will be used by the tools to connect to the accelerator. You can check this by entering the Zynq UltraSCALE+ configuration and clicking in the Block Design the "4x S-AXI HP" port in the PL and checking the AXI HPMO FPD beneath Master Interface is not selected.
+1. For each slave interface enabled, add an **sptag** value in the **Options** tab below in the Platform Interface Properties that will be used to reference the port later in the flow: `HP0`, `HP1`, and `HP2`, respectively.
 
 ### Designate Platform Clocks
 
@@ -107,11 +106,10 @@ Similar to how you designated the interfaces for the platform, you now must indi
  1. Right-click the block design, select **Add IP**, and add a processor system reset IP for each of the new clocks.
  1. Name the new clocks, `proc_sys_reset_dynamic_1` and `proc_sys_reset_dynamic_2`.
  1. Connect the `clk_out3` and `clk_out4` outputs of `clk_wiz_0` block to `proc_sys_reset_dynamic_1` and `proc_sys_reset_dynamic_2` `slowest_sync_clk` inputs, respectively.
- 1. Connect the `ext_reset_in` to `pl_resetn0` on the MPSoC block.
  1. Connect the "locked" output of the Clock Wizard to the `dcm_locked` port of the processor reset blocks.
- 1. Connect the `ext_reset_in` port of `each proc_sys_reset` block to the `pl_resetn0` port.
+ 1. Connect the `ext_reset_in` port of `each proc_sys_reset` block to the `pl_resetn0` port on the MPSoC block..
  1. In the Platform Interfaces tab, enable `clk_out3` and `clk_out4` of the `clk_wiz_0` instance.
- 1. Set the slower clock (in this case, `clk_out3`) as the default. `clk_out3` should have its id set to 0, and `clk_out4` should have its id set to 1.
+ 1. Set the slower clock (in this case, `clk_out3`) as the default by selecting "is_default" at the options window. `clk_out3` should have its id set to 0, and `clk_out4` should have its id set to 1.
  1. Make sure the `proc_sys_reset` block listed in each window is set to the instance that is connected to that clock. Check the properties/options window when each clock is selected in platform interfaces, and verify the proc_sys_reset parameter matches.
 
 ### Enable Interrupt-Based Kernels
@@ -135,7 +133,7 @@ The default scheduling mode for the acceleration kernels is polled. To enable in
     1. Select the **clk_out1 (200 MHz)** clock port for all clock sources.
 1. Connect the input of the interrupt controller to the concat block output.
 1. Connect the constant output to the first input of the concat block and then each subsequent concat input to this net.
-1. Connect the output of the interrupt controller to `pl_ps_irq0` on the PS block.
+1. Connect the output of the interrupt controller to `pl_ps_irq0` on the PS block. Your Block Design should now look like this:
 
 ### Generate the Design and XSA
 
@@ -154,7 +152,7 @@ The software platform requires several changes to the default Petalinux template
 
 The first step in creating your acceleration platform is to open a stock Petalinux project in the build directory. You will then add a meta-layer to enable the necessary support for the MIPI mezzanine and other elements on the Ultra96V2. Finally, you will add the acceleration library components previously mentioned XRT. These components come in the form of recipes, which you will add to the user layer within the Petalinux build. First, you will copy over the files and build recipes, and then you will enable them through the Petalinux configuration menus.
 
-1. Change directory to the `build/` folder.
+1. Change directory in a terminal to the `build/` folder.
 1. Create a new PetaLinux project with the ZynqMP template. \
   `petalinux-create -n petalinux --template zynqMP -t project`
 1. Copy the `meta-ultra96v2mipi` folder from `reference-files/ petalinux] into [build/ petalinux/ components`.
@@ -238,6 +236,7 @@ Start by creating the new application project. In the Vitis IDE, the Application
 1. Select **File**> **New**> **Application Project**
 1. Name the project, `hello_world`, and use the auto-generated system project name.
 1. Select the **ultra96v2_mipi** platform that you just created.
+1. Choose `build/sw_platform/sysroots/aarch64-xilinx-linux` as the sysroot path.
 1. Verify that the Linux domain is selected.
 1. Select **Empty Application** as the template and **Finish**.
 
@@ -248,6 +247,7 @@ The DPUv2 IP is provided in the sources in the Vitis AI 1.0 Github. You need to 
 1. Change directory to the `build` folder.
 1. Clone the Vitis AI repository.\
   `git clone https://github.com/Xilinx/Vitis-AI.git`
+1. Change the branch to v1.0, as this was the version that was used in the making of this tutorial, and not only the resulting DPU, but also the makefile change depending of the version
 1. Change directory to `build/ Vitis-AI/ DPU-TRD/ prj/ Vitis`.
 1. Open the `dpu_conf.vh` file, and replace the contents with those in `reference-files/ vitis-apps/ hello-world/ dpu_conf.vh`.
 1. Run "`make`" on the `dpu.xo` object to create the package `.xo file`.\
@@ -263,13 +263,17 @@ The DPUv2 IP is provided in the sources in the Vitis AI 1.0 Github. You need to 
 1. Select the "dpu_xrt_top" included as part of the `dpu.xo` file that you included earlier.
 1. Click **binary_container_1** to change the name to dpu.
 1. Right-click **dpu** and select **Edit V++ options**.
-1. Add `--config ../src/prj_config` to designate which port of the DPU will connect to your Platform Interfaces you created earlier.
+1. Add `--config ../src/prj_config` to designate which port of the DPU will connect to your Platform Interfaces you created earlier. In this file, change the configuration under Vivado from `prop=run.impl_1.strategy=Performance_Explore` to `prop=run.impl_1.strategy=Performance_NetDelay_low`, this will add extra delay cost to long distance and high fanout connections to ensure the timing requirements of the design are met.
 1. In the Explorer tab, right-click the project folder, and in **GCC Host Linker** > **Libraries**, click the green **+** to add the following libraries:\
         * opencv_core\
         * opencv_imgcodecs\
         * opencv_highgui\
         * opencv_imgproc\
-        * opencv_videoio\
+        * opencv_videoio
 1. In the GCC Host Compiler sub-menu, select **Includes**, and click the red **X** icon to remove the XILINX_VIVADO_HLS entry.
+>**NOTE**: You can also open these menus with ALT+Enter when the hello_world project is selected to access its properties, and then under **C/C++ Build** > **Settings** > **GCC Host Linker** / **GCC Host Compiler**
 1. Click **Apply and Close**.
 1. In the Assistant tab, right-click **Hardware**, and click **Build to kick off a build of the Hardware and Software Components**.
+
+After the hardware build is complete, you have an sd_card folder in your hello_world project. You can copy everything in this folder over to an SD card, and load it on the Ultra96 to boot the platform and application. By default, the USB ethernet gadget will display with the static IP address, which you can use to SSH into the board from your host PC and forward the X11 graphics (to preview the images from this initial application). However, you are also able to bring up the board with the UART and configure USB to ethernet adapters or display your demo frames to a display port monitor.
+
