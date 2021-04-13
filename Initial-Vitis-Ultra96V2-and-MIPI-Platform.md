@@ -4,11 +4,15 @@ Before deploying Vitis-AI applications in the Ultra96-V2 board, one needs to con
 
 The local machine used for this was Ubuntu 18.04.02.
 
+## Index
+- [Prerequisites](#prerequisites)
+- [Building the Vitis Ultra96V2 and MIPI Platform](#building-the-vitis-ultra96v2-and-mipi-platform)
+
 ## Prerequisites
  - [Xilinx Design Tools (Vivado design suite and Vitis unified software platform), version 2019.2](#how-to-install-the-xilinx-design-tools)
  - [Board files for Ultra96-V2 installed](#how-to-install-the-ultra96-v2-board-files)
  - [PetaLinux SDK, version 2019.2](#how-to-install-petalinux)
- - XRT Xilinx Runtime
+ - [XRT Xilinx Runtime](#how-to-install-xilinx-runtime)
  - [Xilinx CSI2 RX MIPI IP License](#how-to-install-the-mipi-controller-ip-license)
  - The Ultra96-V2 board
  - Power supply for Ultra96-V2 board
@@ -17,7 +21,7 @@ The local machine used for this was Ubuntu 18.04.02.
 ### How to install the Xilinx Design Tools
 - Download the [Xilinx Unified Installer 2019.2: Linux Self Extracting Web Installer](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/vivado-design-tools/2019-2.html)
 - Sign in and fill your information, and proceed with the download
-- From the directory where it was saved, allow execution permits to the installer `chmod +x Xilinx-Unified_2019.2_1106_2127_Lin64.bin`
+- From the directory where it was saved, allow execution permissions to the installer `chmod +x Xilinx-Unified_2019.2_1106_2127_Lin64.bin`
 - Run the installer `sudo ./Xilinx-Unified_2019.2_1106_2127_Lin64.bin`
 - Sign in in your account, and accept all terms and conditions
 - Choose to install Vitis (this also includes Vivado), as we will use it in order to add the DPU to the hardware design and to build the system as a whole 
@@ -27,13 +31,24 @@ The local machine used for this was Ubuntu 18.04.02.
 - If you choose to generate a .desktop file in order to run the applications easier and your local machine is not in English, you might want to include `env LANG="en_US.utf8" LC_ALL="en_US.utf8"` before the path to the executable at the Exec in order to avoid trouble with the decimal separator
 
 ### How to install the Ultra96-V2 board files
-The Ultra96-V2 board files should have been installed alongside with the Vitis and Vivcado software. If this was not the case, the board files are available [in this Avnet repository](https://github.com/Avnet/bdf). The installation instructions can be seen at the README.md, but as a guide, the following steps are needed.
+The Ultra96-V2 board files should have been installed alongside with the Vitis and Vivado software. If this was not the case, the board files are available [in this Avnet repository](https://github.com/Avnet/bdf). The installation instructions can be seen at the README.md, but as a guide, the following steps are needed.
 - Download or clone the repository to your local machine. 
-- Copy the desired Board Definition Files (in this case ultra96v2) to {}/Xilinx/Vivado/2019.2/data/boards/board_files
+- Copy the desired Board Definition Files (in this case ultra96v2) to `{}/Xilinx/Vivado/2019.2/data/boards/board_files`
 - Launch Vivado and you will be able to select the new board at the Project Creation Wizard
 
 
 ### How to install PetaLinux
+A full installation guide can be seen in the [PetaLinux Tools Documentation](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2019_2/ug1144-petalinux-tools-reference-guide.pdf), but, as reference, the following steps are necessary in order to install PetaLinux into your local machine.
+- Choose the [PetaLinux 2019.2 Installer](https://www.xilinx.com/support/download/index.html/content/xilinx/en/downloadNav/embedded-design-tools/2019-2.html)
+- Sign in and fill your information, and proceed with the download
+- A full list of the required packages needed in order to install PetaLinux can be consulted in the _Table 2_ of the [PetaLinux Tools Documentation](https://www.xilinx.com/support/documentation/sw_manuals/xilinx2019_2/ug1144-petalinux-tools-reference-guide.pdf), but if any are missing, you will be notified once you execute the installer
+- Change the installer permissions to 744 with `chmod 744 petalinux-v2019.2-final-installer.run`. Although the installer only recommends not to set the permissions of the installer to 775 as it may cause BitBake errors, using 755 (allowing all to execute) was found to skip a part of the installation, so 744 is recommended. 
+- Create the installation folder, it must be writable so that one does not need to use sudo in the following steps, as it cannot be installed as a root user. You will not be able to move this folder after the installation, but you can change the permissions to 755 afterwards. You can, for example, use your home directory for the installation, as `mkdir -p ~/petalinux/2019.2` 
+- Run the installer and specify the previous folder as `./petalinux-v2019.2-final-installer.run {}/petalinux/2019.2` 
+- Now is the time when the installer will notify you if any of the needed packages are missing. Install them and run the installer again
+- Accept all terms and conditions and let the installation complete 
+- After installation has been successful, you can now source PetaLinux with `source {}/petalinux/2019.2/settings.sh`
+>**NOTE**: After sourcing PetaLinux you might get this message "WARNING: /bin/sh is not bash!", this is because your default shell is linked to dash. If you want to set it to bash, as seen [here](https://forums.xilinx.com/t5/Embedded-Linux/Petalinux-settings-sh-problem/td-p/567202), you can make sure your shell is /bin/bash with `chsh -s /bin/bash` log out and back in, and then make /bin/sh link to /bin/bash with `sudo rm /bin/sh` `sudo ln -s /bin/bash /bin/sh`
 
 ### How to install Xilinx Runtime
 
